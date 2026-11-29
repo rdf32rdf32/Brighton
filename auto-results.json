@@ -27,5 +27,20 @@
         "name": "Ibrahim Osman"
       }
     ]
+  },
+  {
+    "date": "29 Nov 2026",
+    "opponent": "Newcastle United",
+    "venue": "H",
+    "time": "14:05",
+    "competition": "Premier League",
+    "venueName": "Amex Stadium",
+    "broadcast": "Sky Sports",
+    "status": "Confirmed fixture · 14:05 UK kick-off",
+    "eventId": "401879231",
+    "albionGoals": 0,
+    "opponentGoals": 1,
+    "checkedISO": "2026-11-29",
+    "scorers": []
   }
 ]
