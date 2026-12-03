@@ -1,5 +1,18 @@
 [
   {
+    "date": "2 Dec 2026",
+    "opponent": "Bournemouth",
+    "venue": "A",
+    "time": "20:15",
+    "competition": "Premier League",
+    "venueName": "Vitality Stadium",
+    "eventId": "401879223",
+    "albionGoals": 0,
+    "opponentGoals": 0,
+    "checkedISO": "2026-12-03",
+    "scorers": []
+  },
+  {
     "date": "26 Nov 2026",
     "opponent": "Universitatea Craiova",
     "venue": "H",
