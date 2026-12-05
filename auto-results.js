@@ -57,6 +57,19 @@ const changes = [
     "opponentGoals": 1,
     "checkedISO": "2026-11-29",
     "scorers": []
+  },
+  {
+    "date": "5 Dec 2026",
+    "opponent": "Nottingham Forest",
+    "venue": "A",
+    "time": "17:30",
+    "competition": "Premier League",
+    "venueName": "The City Ground",
+    "eventId": "401878747",
+    "albionGoals": 0,
+    "opponentGoals": 0,
+    "checkedISO": "2026-12-05",
+    "scorers": []
   }
 ];
 /* RESULTS_END */
