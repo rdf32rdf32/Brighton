@@ -2,6 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm');
 const context=vm.createContext({window:{}});
 vm.runInContext(fs.readFileSync('albion-data-r78.js','utf8'),context,{timeout:3000});
+// Match the homepage: load the generated results after the baseline data.
+vm.runInContext(fs.readFileSync('auto-results.js','utf8'),context,{timeout:3000});
 const d=context.window.ALBION_DATA_R66,now=Date.now(),issues=[];
 const checked=Date.parse((d.fixtureCheckedISO||d.checkedISO)+'T12:00:00Z');
 if(!Number.isFinite(checked))issues.push('Fixture review date missing');
