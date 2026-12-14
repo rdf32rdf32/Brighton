@@ -25,6 +25,26 @@ const changes = [
     ]
   },
   {
+    "date": "13 Dec 2026",
+    "opponent": "Everton",
+    "venue": "H",
+    "time": "14:00",
+    "competition": "Premier League",
+    "venueName": "Amex Stadium",
+    "eventId": "401878745",
+    "albionGoals": 2,
+    "opponentGoals": 1,
+    "checkedISO": "2026-12-14",
+    "scorers": [
+      {
+        "name": "Pascal Gross"
+      },
+      {
+        "name": "Charalambos Kostoulas"
+      }
+    ]
+  },
+  {
     "date": "2 Dec 2026",
     "opponent": "Bournemouth",
     "venue": "A",
