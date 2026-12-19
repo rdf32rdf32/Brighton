@@ -1012,10 +1012,10 @@ window.ALBION_DATA_R66 = Object.freeze({
       "venueName": "Athens Olympic Stadium"
     },
     {
-      "date": "19 Dec 2026",
+      "date": "20 Dec 2026",
       "opponent": "Ipswich Town",
       "venue": "H",
-      "time": "15:00",
+      "time": "14:00",
       "competition": "Premier League",
       "venueName": "Amex Stadium"
     },
