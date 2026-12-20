@@ -78,6 +78,32 @@ const changes = [
     "scorers": []
   },
   {
+    "date": "20 Dec 2026",
+    "opponent": "Ipswich Town",
+    "venue": "H",
+    "time": "14:00",
+    "competition": "Premier League",
+    "venueName": "Amex Stadium",
+    "eventId": "401878739",
+    "albionGoals": 4,
+    "opponentGoals": 0,
+    "checkedISO": "2026-12-20",
+    "scorers": [
+      {
+        "name": "Diego Gómez"
+      },
+      {
+        "name": "Diego Gómez"
+      },
+      {
+        "name": "Pascal Gross"
+      },
+      {
+        "name": "Yankuba Minteh"
+      }
+    ]
+  },
+  {
     "date": "26 Nov 2026",
     "opponent": "Universitatea Craiova",
     "venue": "H",
