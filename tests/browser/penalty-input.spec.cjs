@@ -67,21 +67,45 @@ test('penalty input: held shuffle is ignored but a fresh swipe commits', async (
   const stage = await open(page);
   await (await ready(page,stage)).click();
   await expect(stage).toHaveClass(/pre-whistle-save-window/, {timeout:18000});
-  const box = await stage.boundingBox();
-  const left = {x:box.x+box.width*.3,y:box.y+box.height*.32};
-  const right = {x:box.x+box.width*.7,y:left.y};
-  await touch(stage,'pointerdown',left);
-  const initial = await page.locator('#keeperFigure').evaluate(e=>e.style.left);
-  await touch(stage,'pointermove',right);
-  await expect.poll(()=>page.locator('#keeperFigure').evaluate(e=>e.style.left)).not.toBe(initial);
-  await expect(stage).not.toHaveClass(/pre-whistle-save-window/, {timeout:18000});
-  await touch(stage,'pointermove',left);
-  await touch(stage,'pointerup',left);
-  expect(await stage.getAttribute('data-early-commit')).toBeNull();
-  await touch(stage,'pointerdown',left,20);
-  await touch(stage,'pointermove',right,20);
-  await expect(stage).toHaveAttribute('data-early-commit','true');
-  await touch(stage,'pointerup',right,20);
+  // Playwright round trips can exhaust the short reduced-motion run-up.
+  // Observe the whistle transition in the page and exercise both gestures there.
+  const result = await stage.evaluate(el => new Promise((resolve, reject) => {
+    if (!el.classList.contains('pre-whistle-save-window')) {
+      reject(new Error('The shuffle window ended before the gesture began'));
+      return;
+    }
+    const box = el.getBoundingClientRect();
+    const left = {x:box.x+box.width*.3,y:box.y+box.height*.32};
+    const right = {x:box.x+box.width*.7,y:left.y};
+    const send = (type, pt, pointerId) => el.dispatchEvent(new PointerEvent(type, {
+      bubbles:true, cancelable:true, clientX:pt.x, clientY:pt.y, pointerId,
+      pointerType:'touch', isPrimary:true, button:0, buttons:type==='pointerup'?0:1
+    }));
+    const keeper = document.getElementById('keeperFigure');
+    send('pointerdown',left,19);
+    const initial = keeper.style.left;
+    send('pointermove',right,19);
+    const shuffled = keeper.style.left !== initial;
+
+    const watchdog = setTimeout(() => {
+      observer.disconnect();
+      reject(new Error('The whistle transition did not occur'));
+    }, 5000);
+    const observer = new MutationObserver(() => {
+      if (el.classList.contains('pre-whistle-save-window')) return;
+      observer.disconnect();
+      clearTimeout(watchdog);
+      send('pointermove',left,19);
+      send('pointerup',left,19);
+      const held = el.getAttribute('data-early-commit');
+      send('pointerdown',left,20);
+      send('pointermove',right,20);
+      send('pointerup',right,20);
+      resolve({shuffled, held, fresh:el.getAttribute('data-early-commit')});
+    });
+    observer.observe(el, {attributes:true, attributeFilter:['class']});
+  }));
+  expect(result).toEqual({shuffled:true, held:null, fresh:'true'});
 });
 
 for (const key of ['Enter','Space']) test('penalty input: Ready returns keyboard focus ('+key+')', async ({page}) => {
