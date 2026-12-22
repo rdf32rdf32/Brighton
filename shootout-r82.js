@@ -2695,7 +2695,7 @@
     $("turnBadge").className = "turn-badge palace-turn";
     $("stageInstruction").textContent = "Press READY TO SAVE";
     stage.setAttribute("aria-label", "Palace penalty. Press Ready, read the run-up, then click or swipe towards the shot. You can dive only after the whistle, or hold centre.");
-    setStatus("YOU ARE VERBRUGGEN", "Press READY. React at contact, gamble early if you choose, or make no move to stay central.");
+    setStatus("YOU ARE VERBRUGGEN", "Press READY. Shuffle until the whistle, then dive or stay still for centre.");
     readyButton.textContent = "READY TO SAVE";
     readyButton.focus({ preventScroll: true });
     renderScore();
@@ -2870,7 +2870,9 @@
     const gameRun = state.gameRun;
     ensureAudio();
     const token = ++state.sequence;
+    const returnPitchFocus = readyPanel.contains(document.activeElement);
     readyPanel.hidden = true;
+    if (returnPitchFocus) stage.focus({ preventScroll: true });
     // Keep controls help visible throughout the game.
     $("stageInstruction").textContent = "Referee checks the penalty";
     setStatus("You are Verbruggen", "Move to shuffle on the goal line before the whistle. Dive only after the whistle.");
@@ -2913,6 +2915,9 @@
     preWhistleControls.hidden = true;
     stage.classList.remove("pre-whistle-save-window");
 
+    // A shuffle must end before a new touch can initiate a dive.
+    if (state.pointerStart) clearPointerTracking();
+    fallbackTouchStart = null;
     state.phase = "palace-run"; // Diving unlocks exactly when the whistle sounds.
     keeper.style.transition = ""; // Stop pre-whistle shuffle easing before dives.
     sound("whistle");
@@ -3415,6 +3420,12 @@
     };
   }
 
+  function pitchDragShotTarget(start, current, point, touchLike) {
+    const swipe = swipeShotTarget(start, current);
+    if (!swipe) return null;
+    return point.inside ? aimPointForPointer(point, touchLike) : swipe;
+  }
+
   window.addEventListener("pagehide", () => {
     if (state.collisionFrame) cancelAnimationFrame(state.collisionFrame);
     state.collisionFrame = 0;
@@ -3441,13 +3452,10 @@
       if (state.aimPointerActive || event.pointerType === "mouse") {
         // An unrestricted cursor follows the grass, but the shot target
         // moves only when the pointer is in (or just over) the goal mouth.
-        if (point.inside) {
-          const target = aimPointForPointer(point, touchLike);
-          setReticle(target.x, target.y, true);
-        } else if (state.aimFromPitch && state.pointerStart) {
-          const swipeTarget = swipeShotTarget(state.pointerStart, event);
-          if (swipeTarget) setReticle(swipeTarget.x, swipeTarget.y, true);
-        }
+        const target = state.aimFromPitch
+          ? pitchDragShotTarget(state.pointerStart, event, point, touchLike)
+          : point.inside ? aimPointForPointer(point, touchLike) : null;
+        if (target) setReticle(target.x, target.y, true);
         if (state.pointerStart && pointerDistance(state.pointerStart, event) > 5) state.aimDragMoved = true;
         if (state.aimPointerActive) event.preventDefault();
       }
@@ -3480,7 +3488,7 @@
         }
       }
     }
-    if (!state.pointerStart) return;
+    if (!state.pointerStart || (touchLike && state.activePointerId !== event.pointerId)) return;
     const nowPoint = { clientX: event.clientX, clientY: event.clientY, time: performance.now() };
     const distance = pointerDistance(state.pointerStart, nowPoint);
     if (distance > Math.max(10, stage.clientWidth * .018)) cancelCentreHold();
@@ -3552,7 +3560,7 @@
         setReticle(aimPoint.x, aimPoint.y);
         $("stageInstruction").textContent = "Release to shoot";
       } else {
-        $("stageInstruction").textContent = "Drag from the ball into the goal";
+        $("stageInstruction").textContent = "Swipe upwards from the grass to shoot";
       }
     } else {
       const tapPoint = mobileTapGoalPoint(event);
@@ -3565,6 +3573,7 @@
     if (event.target.closest?.(".pre-whistle-controls")) return;
     const hadTracking = Boolean(state.pointerStart);
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
+    if (touchLike && (!hadTracking || state.activePointerId !== event.pointerId)) return;
     const point = eventGoalPoint(event, AIM_MARGIN);
     const distance = pointerDistance(state.pointerStart, event);
     const fallbackPoint = mobileTapGoalPoint(event);
@@ -3577,8 +3586,8 @@
       event.preventDefault();
       const startedOnPitch = state.aimFromPitch;
       const minimumDrag = touchLike ? Math.max(8, stage.clientWidth * AIM_DRAG_TOUCH_RATIO) : AIM_DRAG_MOUSE_PX;
-      const target = startedOnPitch && !point.inside
-        ? swipeShotTarget(state.pointerStart, event)
+      const target = startedOnPitch
+        ? pitchDragShotTarget(state.pointerStart, event, point, touchLike)
         : aimPointForPointer(point, touchLike);
       if (distance < minimumDrag || !target) {
         clearPointerTracking();
@@ -3666,7 +3675,7 @@
     stage.classList.toggle("pointer-touch", state.phase === "albion-aim");
     if (state.phase === "albion-aim") {
       if (point.inside) setReticle(point.x, point.y);
-      else $("stageInstruction").textContent = "Drag from the ball into the goal";
+      else $("stageInstruction").textContent = "Swipe upwards from the grass to shoot";
       movePitchPointer(touch, point.inside);
     }
     else {
@@ -3687,11 +3696,10 @@
     event.preventDefault();
     const point = eventGoalPoint(touch, AIM_MARGIN);
     if (state.phase === "albion-aim") {
-      if (point.inside) setReticle(point.x, point.y, true);
-      else if (fallbackTouchFromPitch) {
-        const target = swipeShotTarget(fallbackTouchStart, touch);
-        if (target) setReticle(target.x, target.y, true);
-      }
+      const target = fallbackTouchFromPitch
+        ? pitchDragShotTarget(fallbackTouchStart, touch, point, true)
+        : point.inside ? aimPointForPointer(point, true) : null;
+      if (target) setReticle(target.x, target.y, true);
       movePitchPointer(touch, point.inside);
     }
     else if (state.phase === "save" && state.reactionOpen && !state.userDive) {
@@ -3717,8 +3725,8 @@
       const distance = Math.hypot(touch.clientX - fallbackTouchStart.clientX, touch.clientY - fallbackTouchStart.clientY);
       const mapped = distance > 18 ? swipeGoalPoint(fallbackTouchStart, touch, mobileTapGoalPoint(touch)) : mobileTapGoalPoint(touch);
       if (state.phase === "albion-aim") {
-        const target = fallbackTouchFromPitch && !point.inside
-          ? swipeShotTarget(fallbackTouchStart, touch)
+        const target = fallbackTouchFromPitch
+          ? pitchDragShotTarget(fallbackTouchStart, touch, point, true)
           : aimPointForPointer(point, true);
         const minimumDrag = Math.max(8, stage.clientWidth * AIM_DRAG_TOUCH_RATIO);
         if (distance >= minimumDrag && target) {
@@ -3756,6 +3764,8 @@
   }, { passive: false });
 
   stage.addEventListener("keydown", (event) => {
+    // Let Ready and other controls handle their own native activation keys.
+    if (event.target !== stage) return;
     const step = event.shiftKey ? 0.06 : 0.025;
     let handled = true;
     if (state.phase === "palace-prewhistle" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
