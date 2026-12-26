@@ -104,6 +104,32 @@ const changes = [
     ]
   },
   {
+    "date": "26 Dec 2026",
+    "opponent": "Fulham",
+    "venue": "A",
+    "time": "15:00",
+    "competition": "Premier League",
+    "venueName": "Craven Cottage",
+    "eventId": "401878734",
+    "albionGoals": 4,
+    "opponentGoals": 0,
+    "checkedISO": "2026-12-26",
+    "scorers": [
+      {
+        "name": "Jack Hinshelwood"
+      },
+      {
+        "name": "Jack Hinshelwood"
+      },
+      {
+        "name": "Charalambos Kostoulas"
+      },
+      {
+        "name": "Yasin Ayari"
+      }
+    ]
+  },
+  {
     "date": "26 Nov 2026",
     "opponent": "Universitatea Craiova",
     "venue": "H",
