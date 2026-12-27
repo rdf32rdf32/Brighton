@@ -3573,7 +3573,7 @@
     if (event.target.closest?.(".pre-whistle-controls")) return;
     const hadTracking = Boolean(state.pointerStart);
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
-    if (touchLike && (!hadTracking || state.activePointerId !== event.pointerId)) return;
+    if (event.isPrimary === false || !hadTracking || state.activePointerId !== event.pointerId) return;
     const point = eventGoalPoint(event, AIM_MARGIN);
     const distance = pointerDistance(state.pointerStart, event);
     const fallbackPoint = mobileTapGoalPoint(event);
@@ -3644,11 +3644,14 @@
     if (cancelledAim) $("stageInstruction").textContent = "Drag to aim, release to shoot";
   }, { passive: false });
 
-  stage.addEventListener("pointercancel", () => {
+  const cancelTrackedPointer = (event) => {
+    if (state.activePointerId == null || state.activePointerId !== event.pointerId) return;
     const cancelledAim = state.phase === "albion-aim" && state.aimPointerActive;
     clearPointerTracking();
     if (cancelledAim) $("stageInstruction").textContent = "Drag to aim, release to shoot";
-  });
+  };
+  stage.addEventListener("pointercancel", cancelTrackedPointer);
+  stage.addEventListener("lostpointercapture", cancelTrackedPointer);
   stage.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "mouse" && state.phase === "albion-aim" && !state.aimPointerActive) hidePitchPointer();
     if (event.pointerType === "mouse" && state.phase !== "save" && !state.aimPointerActive) {
@@ -3762,6 +3765,16 @@
     hidePitchPointer();
     hideSwipeTrail();
   }, { passive: false });
+
+  stage.addEventListener("touchcancel", () => {
+    if (window.PointerEvent || !fallbackTouchStart) return;
+    fallbackTouchStart = null;
+    fallbackTouchFromPitch = false;
+    cancelCentreHold();
+    hidePitchPointer();
+    hideSwipeTrail();
+    if (state.phase === "albion-aim") $("stageInstruction").textContent = "Swipe upwards or drag to aim";
+  });
 
   stage.addEventListener("keydown", (event) => {
     // Let Ready and other controls handle their own native activation keys.
