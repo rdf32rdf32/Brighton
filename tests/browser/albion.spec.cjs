@@ -134,7 +134,7 @@ test('21 November match centre, draw stats and verified report are in sync', asy
 });
 test('maintenance editor validates and exports the active dataset',async({page})=>{
   await page.goto('/editor.html');
-  await expect(page.locator('#fixtureRows tr')).toHaveCount(48);
+  await expect(page.locator('#fixtureRows tr')).toHaveCount(49);
   await expect(page.locator('#squadRows tr')).toHaveCount(36);
   const sunderland=page.locator('#fixtureRows tr').nth(8);
   await expect(sunderland.locator('[data-field="opponent"]')).toHaveValue('Sunderland');
@@ -268,4 +268,25 @@ test('live score provider failure keeps verified manual archive without guessing
   await expect(page.locator('#albionLiveScore')).toContainText('Manual fixture information remains available');
   await expect(page.locator('#resultsList')).toContainText('Crystal Palace');
   await expect(page.locator('#albionLiveScore')).not.toContainText('1–2');
+});
+
+test('updated January and February fixtures include a separate Fulham FA Cup tie',async({page})=>{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.locator('#fixturesTab').click();
+  for(const [month,opponent,date,time,competition] of [
+    ['Jan 2027','Fulham','9 Jan 2027','15:00','FA Cup'],
+    ['Jan 2027','Brentford','18 Jan 2027','20:00','Premier League'],
+    ['Jan 2027','Manchester City','23 Jan 2027','20:00','Premier League'],
+    ['Feb 2027','Manchester United','9 Feb 2027','20:15','Premier League'],
+    ['Feb 2027','Tottenham Hotspur','22 Feb 2027','20:00','Premier League']]) {
+    await page.locator('#monthButtons [data-month="'+month+'"]').click();
+    const row=page.locator('#fixtureList .fixture-item').filter({hasText:opponent}).filter({hasText:date});
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(time);
+    await expect(row).toContainText(competition);
+  }
+  await page.locator('#monthButtons [data-month="Dec 2026"]').click();
+  const league=page.locator('#fixtureList .fixture-item').filter({hasText:'Fulham'});
+  await expect(league).toContainText('26 Dec 2026');
+  await expect(league).toContainText('Result 0-4');
 });

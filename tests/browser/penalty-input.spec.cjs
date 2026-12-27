@@ -124,3 +124,94 @@ for (const key of ['Enter','Space']) test('penalty input: Ready returns keyboard
   await expect(stage).toHaveAttribute('data-early-commit','true');
   await expect(stage).toHaveAttribute('data-save-choice',/right/);
 });
+
+test('penalty input: secondary mouse buttons cannot shoot', async ({page}) => {
+  const stage = await open(page);
+  const result = await stage.evaluate(el => {
+    const goal = document.getElementById('goalMouth').getBoundingClientRect();
+    const send=(type,x,button,buttons)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'mouse',pointerId:1,isPrimary:true,clientX:x,clientY:goal.y+goal.height*.75,button,buttons}));
+    const x=goal.x+goal.width*.3, end=goal.x+goal.width*.65;
+    for (const [button,buttons] of [[2,2],[1,4]]) {
+      send('pointerdown',x,button,buttons);send('pointermove',end,-1,buttons);send('pointerup',end,button,0);
+      if (!el.classList.contains('is-aiming')) return false;
+    }
+    send('pointerdown',x,0,1);send('pointermove',end,-1,1);send('pointerup',end,0,0);
+    return el.classList.contains('is-locked');
+  });
+  expect(result).toBe(true);
+});
+
+test('penalty input: a held arrow cannot dive across whistle', async ({page}) => {
+  const stage=await open(page);
+  await (await ready(page,stage)).click();
+  await expect(stage).toHaveClass(/pre-whistle-save-window/, {timeout:18000});
+  const result=await stage.evaluate(el=>new Promise((resolve,reject)=>{
+    const send=repeat=>el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',repeat,bubbles:true,cancelable:true}));
+    send(false);send(true);
+    const timer=setTimeout(()=>{observer.disconnect();reject(new Error('No whistle'));},5000);
+    const observer=new MutationObserver(()=>{
+      if(el.classList.contains('pre-whistle-save-window')) return;
+      observer.disconnect();clearTimeout(timer);
+      send(true);const held=el.getAttribute('data-early-commit');
+      send(false);resolve({held,fresh:el.getAttribute('data-early-commit')});
+    });observer.observe(el,{attributes:true,attributeFilter:['class']});
+  }));
+  expect(result).toEqual({held:null,fresh:'true'});
+});
+
+test('penalty input: untracked mouse release does not dive during reaction', async ({page})=>{
+  const stage=await open(page);
+  await (await ready(page,stage)).click();
+  await expect(stage).toHaveClass(/pre-whistle-save-window/, {timeout:18000});
+  const result=await stage.evaluate(el=>new Promise((resolve,reject)=>{
+    const goal=document.getElementById('goalMouth').getBoundingClientRect();
+    const send=(type,buttons)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'mouse',pointerId:1,isPrimary:true,clientX:goal.x+goal.width*.15,clientY:goal.y+goal.height*.5,button:0,buttons}));
+    const timer=setTimeout(()=>{observer.disconnect();reject(new Error('No reaction window'));},5000);
+    const observer=new MutationObserver(()=>{
+      if(!el.classList.contains('is-save-window'))return;
+      observer.disconnect();clearTimeout(timer);
+      send('pointerup',0);const orphan=el.getAttribute('data-save-choice');
+      send('pointerdown',1);send('pointerup',0);resolve({orphan,fresh:el.getAttribute('data-save-choice')});
+    });observer.observe(el,{attributes:true,attributeFilter:['class']});
+  }));
+  expect(result.orphan).toBeNull();
+  expect(result.fresh).toMatch(/left/);
+});
+
+test('penalty input: unrelated cancellation leaves active drag intact; lost capture cancels it', async ({page})=>{
+  const stage=await open(page);
+  const goal=await page.locator('#goalMouth').boundingBox();
+  const start={x:goal.x+goal.width*.3,y:goal.y+goal.height*.75};
+  const end={x:goal.x+goal.width*.65,y:start.y};
+  await touch(stage,'pointerdown',start,20);
+  await touch(stage,'pointercancel',start,21);
+  await expect(stage).toHaveClass(/is-drag-aiming/);
+  await touch(stage,'lostpointercapture',start,20);
+  await expect(stage).not.toHaveClass(/is-drag-aiming/);
+  await touch(stage,'pointerup',end,20);
+  await expect(stage).toHaveClass(/is-aiming/);
+  await touch(stage,'pointerdown',start,22);
+  await touch(stage,'pointermove',end,22);
+  await touch(stage,'pointerup',end,22);
+  await expect(stage).toHaveClass(/is-locked/);
+});
+
+test('penalty input: cancelled legacy touch cannot fire a delayed shot',async({page})=>{
+  await page.addInitScript(()=>{Object.defineProperty(window,'PointerEvent',{value:undefined,configurable:true});});
+  const stage=await open(page);
+  const result=await stage.evaluate(el=>{
+    const goal=document.getElementById('goalMouth').getBoundingClientRect();
+    const start={clientX:goal.x+goal.width*.3,clientY:goal.y+goal.height*.7};
+    const end={clientX:goal.x+goal.width*.65,clientY:start.clientY};
+    const send=(type,point)=>{
+      const event=new Event(type,{bubbles:true,cancelable:true});
+      Object.defineProperties(event,{touches:{value:type==='touchend'||type==='touchcancel'?[]:[point]},changedTouches:{value:[point]}});
+      el.dispatchEvent(event);
+    };
+    send('touchstart',start);send('touchcancel',start);send('touchend',end);
+    const cancelled=el.classList.contains('is-aiming');
+    send('touchstart',start);send('touchmove',end);send('touchend',end);
+    return {cancelled,fresh:el.classList.contains('is-locked')};
+  });
+  expect(result).toEqual({cancelled:true,fresh:true});
+});

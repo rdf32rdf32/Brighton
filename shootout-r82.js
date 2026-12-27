@@ -3440,6 +3440,8 @@
   });
 
   stage.addEventListener("pointermove", (event) => {
+    // Secondary mouse buttons are not gameplay gestures (hover still works).
+    if (event.pointerType === "mouse" && (event.buttons & ~1)) return;
     const beforeWhistle = state.phase === "palace-prewhistle";
     const afterWhistle = state.phase === "palace-run";
     const saving = state.phase === "save";
@@ -3516,7 +3518,7 @@
   }, { passive: false });
 
   stage.addEventListener("pointerdown", (event) => {
-    if (event.isPrimary === false) return;
+    if (event.isPrimary === false || (event.pointerType === "mouse" && event.button !== 0)) return;
     if (event.target.closest?.("button, a, input, select, textarea, [role=button], .pre-whistle-controls")) return;
     unlockAudio();
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
@@ -3573,7 +3575,9 @@
     if (event.target.closest?.(".pre-whistle-controls")) return;
     const hadTracking = Boolean(state.pointerStart);
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
-    if (touchLike && (!hadTracking || state.activePointerId !== event.pointerId)) return;
+    // A release alone cannot commit a save, and only the active pointer may finish a gesture.
+    if (event.isPrimary === false || !hadTracking || state.activePointerId !== event.pointerId ||
+        (event.pointerType === "mouse" && event.button !== 0)) return;
     const point = eventGoalPoint(event, AIM_MARGIN);
     const distance = pointerDistance(state.pointerStart, event);
     const fallbackPoint = mobileTapGoalPoint(event);
@@ -3644,11 +3648,14 @@
     if (cancelledAim) $("stageInstruction").textContent = "Drag to aim, release to shoot";
   }, { passive: false });
 
-  stage.addEventListener("pointercancel", () => {
+  const cancelTrackedPointer = (event) => {
+    if (state.activePointerId == null || state.activePointerId !== event.pointerId) return;
     const cancelledAim = state.phase === "albion-aim" && state.aimPointerActive;
     clearPointerTracking();
     if (cancelledAim) $("stageInstruction").textContent = "Drag to aim, release to shoot";
-  });
+  };
+  stage.addEventListener("pointercancel", cancelTrackedPointer);
+  stage.addEventListener("lostpointercapture", cancelTrackedPointer);
   stage.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "mouse" && state.phase === "albion-aim" && !state.aimPointerActive) hidePitchPointer();
     if (event.pointerType === "mouse" && state.phase !== "save" && !state.aimPointerActive) {
@@ -3763,9 +3770,26 @@
     hideSwipeTrail();
   }, { passive: false });
 
+  stage.addEventListener("touchcancel", () => {
+    if (window.PointerEvent || !fallbackTouchStart) return;
+    fallbackTouchStart = null;
+    fallbackTouchFromPitch = false;
+    cancelCentreHold();
+    hidePitchPointer();
+    hideSwipeTrail();
+    if (state.phase === "albion-aim") $("stageInstruction").textContent = "Swipe upwards or drag to aim";
+  });
+
   stage.addEventListener("keydown", (event) => {
     // Let Ready and other controls handle their own native activation keys.
     if (event.target !== stage) return;
+    // Held keys can continue moving during aim/shuffle, but cannot trigger a new action.
+    const activationKey = event.key === "Enter" || event.key === " " || event.key.toLowerCase() === "p";
+    const saveKey = /^Arrow(?:Left|Right|Up|Down)$|^[1-9]$/.test(event.key);
+    if (event.repeat && (activationKey || (saveKey && ["save", "palace-run"].includes(state.phase)))) {
+      event.preventDefault();
+      return;
+    }
     const step = event.shiftKey ? 0.06 : 0.025;
     let handled = true;
     if (state.phase === "palace-prewhistle" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {

@@ -1052,14 +1052,31 @@ window.ALBION_DATA_R66 = Object.freeze({
       "venueName": "Amex Stadium"
     },
     {
-      "date": "16 Jan 2027",
+      "date": "9 Jan 2027",
+      "opponent": "Fulham",
+      "venue": "A",
+      "time": "15:00",
+      "competition": "FA Cup",
+      "round": "Third round",
+      "venueName": "Craven Cottage"
+    },
+    {
+      "date": "18 Jan 2027",
       "opponent": "Brentford",
-      "venue": "A"
+      "venue": "A",
+      "time": "20:00",
+      "competition": "Premier League",
+      "venueName": "Gtech Community Stadium",
+      "broadcast": "Sky Sports"
     },
     {
       "date": "23 Jan 2027",
       "opponent": "Manchester City",
-      "venue": "H"
+      "venue": "H",
+      "time": "20:00",
+      "competition": "Premier League",
+      "venueName": "Amex Stadium",
+      "broadcast": "TNT Sports"
     },
     {
       "date": "30 Jan 2027",
@@ -1072,14 +1089,22 @@ window.ALBION_DATA_R66 = Object.freeze({
       "venue": "H"
     },
     {
-      "date": "10 Feb 2027",
+      "date": "9 Feb 2027",
       "opponent": "Manchester United",
-      "venue": "A"
+      "venue": "A",
+      "time": "20:15",
+      "competition": "Premier League",
+      "venueName": "Old Trafford",
+      "broadcast": "TNT Sports"
     },
     {
-      "date": "20 Feb 2027",
+      "date": "22 Feb 2027",
       "opponent": "Tottenham Hotspur",
-      "venue": "H"
+      "venue": "H",
+      "time": "20:00",
+      "competition": "Premier League",
+      "venueName": "Amex Stadium",
+      "broadcast": "Sky Sports"
     },
     {
       "date": "27 Feb 2027",
