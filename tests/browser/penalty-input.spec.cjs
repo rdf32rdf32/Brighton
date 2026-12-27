@@ -177,3 +177,41 @@ test('penalty input: untracked mouse release does not dive during reaction', asy
   expect(result.orphan).toBeNull();
   expect(result.fresh).toMatch(/left/);
 });
+
+test('penalty input: unrelated cancellation leaves active drag intact; lost capture cancels it', async ({page})=>{
+  const stage=await open(page);
+  const goal=await page.locator('#goalMouth').boundingBox();
+  const start={x:goal.x+goal.width*.3,y:goal.y+goal.height*.75};
+  const end={x:goal.x+goal.width*.65,y:start.y};
+  await touch(stage,'pointerdown',start,20);
+  await touch(stage,'pointercancel',start,21);
+  await expect(stage).toHaveClass(/is-drag-aiming/);
+  await touch(stage,'lostpointercapture',start,20);
+  await expect(stage).not.toHaveClass(/is-drag-aiming/);
+  await touch(stage,'pointerup',end,20);
+  await expect(stage).toHaveClass(/is-aiming/);
+  await touch(stage,'pointerdown',start,22);
+  await touch(stage,'pointermove',end,22);
+  await touch(stage,'pointerup',end,22);
+  await expect(stage).toHaveClass(/is-locked/);
+});
+
+test('penalty input: cancelled legacy touch cannot fire a delayed shot',async({page})=>{
+  await page.addInitScript(()=>{Object.defineProperty(window,'PointerEvent',{value:undefined,configurable:true});});
+  const stage=await open(page);
+  const result=await stage.evaluate(el=>{
+    const goal=document.getElementById('goalMouth').getBoundingClientRect();
+    const start={clientX:goal.x+goal.width*.3,clientY:goal.y+goal.height*.7};
+    const end={clientX:goal.x+goal.width*.65,clientY:start.clientY};
+    const send=(type,point)=>{
+      const event=new Event(type,{bubbles:true,cancelable:true});
+      Object.defineProperties(event,{touches:{value:type==='touchend'||type==='touchcancel'?[]:[point]},changedTouches:{value:[point]}});
+      el.dispatchEvent(event);
+    };
+    send('touchstart',start);send('touchcancel',start);send('touchend',end);
+    const cancelled=el.classList.contains('is-aiming');
+    send('touchstart',start);send('touchmove',end);send('touchend',end);
+    return {cancelled,fresh:el.classList.contains('is-locked')};
+  });
+  expect(result).toEqual({cancelled:true,fresh:true});
+});
