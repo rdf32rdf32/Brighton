@@ -3440,6 +3440,8 @@
   });
 
   stage.addEventListener("pointermove", (event) => {
+    // Secondary mouse buttons are not gameplay gestures (hover still works).
+    if (event.pointerType === "mouse" && (event.buttons & ~1)) return;
     const beforeWhistle = state.phase === "palace-prewhistle";
     const afterWhistle = state.phase === "palace-run";
     const saving = state.phase === "save";
@@ -3516,7 +3518,7 @@
   }, { passive: false });
 
   stage.addEventListener("pointerdown", (event) => {
-    if (event.isPrimary === false) return;
+    if (event.isPrimary === false || (event.pointerType === "mouse" && event.button !== 0)) return;
     if (event.target.closest?.("button, a, input, select, textarea, [role=button], .pre-whistle-controls")) return;
     unlockAudio();
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
@@ -3573,7 +3575,9 @@
     if (event.target.closest?.(".pre-whistle-controls")) return;
     const hadTracking = Boolean(state.pointerStart);
     const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
-    if (touchLike && (!hadTracking || state.activePointerId !== event.pointerId)) return;
+    // A release alone cannot commit a save, and only the active pointer may finish a gesture.
+    if (!hadTracking || state.activePointerId !== event.pointerId ||
+        (event.pointerType === "mouse" && event.button !== 0)) return;
     const point = eventGoalPoint(event, AIM_MARGIN);
     const distance = pointerDistance(state.pointerStart, event);
     const fallbackPoint = mobileTapGoalPoint(event);
@@ -3766,6 +3770,13 @@
   stage.addEventListener("keydown", (event) => {
     // Let Ready and other controls handle their own native activation keys.
     if (event.target !== stage) return;
+    // Held keys can continue moving during aim/shuffle, but cannot trigger a new action.
+    const activationKey = event.key === "Enter" || event.key === " " || event.key.toLowerCase() === "p";
+    const saveKey = /^Arrow(?:Left|Right|Up|Down)$|^[1-9]$/.test(event.key);
+    if (event.repeat && (activationKey || (saveKey && ["save", "palace-run"].includes(state.phase)))) {
+      event.preventDefault();
+      return;
+    }
     const step = event.shiftKey ? 0.06 : 0.025;
     let handled = true;
     if (state.phase === "palace-prewhistle" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
