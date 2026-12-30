@@ -19,6 +19,6 @@ const playerGoals=d.scoring.players.reduce((n,p)=>n+p.premierLeague+p.carabaoCup
 assert.equal(playerGoals+own,totals.gf,'Scorer and fixture goals differ');
 for(const [id,value] of [['heroMatchTitle','Albion v Universitatea Craiova'],['centreMatchTitle','Albion v Universitatea Craiova'],['allCompPlayed','18'],['allCompGoals','40–13']])assert(html.includes('id="'+id+'">'+value+'<'),'Bad fallback '+id);
 for(const [id,val] of [['dashboardOpponent','Universitatea Craiova'],['predictorMatchTitle','Albion v Universitatea Craiova'],['awayScoreLabel','Universitatea Craiova goals'],['scorersMeta','37 player goals · 3 own goals · 40 Brighton goals']])assert(html.includes('id="'+id+'">'+val+'<'),'Stale fallback '+id);
-assert(html.includes('albion-data-r78.js?v=20261124-r102'));assert(html.includes('shootout-r82.js?v=20261121-r107'));assert(html.includes('app-r77.js?v=20261124-results'));
+assert(html.includes('albion-data-r78.js?v=20261124-r102'));assert(html.includes('shootout-r82.js?v=20261227-input'));assert(html.includes('app-r77.js?v=20261230-archive'));
 const app=fs.readFileSync('app-r77.js','utf8');assert(app.includes('for (const candidate of [fixture.reportUrl, fixture.sourceUrl])'),'Match report URL fallback lost');
 console.log('PASS: verified 18 results, 40–13, match centre, squad and shoot-out regression checks');

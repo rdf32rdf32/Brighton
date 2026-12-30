@@ -69,7 +69,7 @@ assert.equal(completedNow.length,18,'Expected 18 matches through Hull');
 assert.equal(completedNow.reduce((sum,f)=>sum+f.albionGoals,0),40,'All-competition goals scored');
 assert.equal(completedNow.reduce((sum,f)=>sum+f.opponentGoals,0),13,'All-competition goals conceded');
 assert(html.includes('albion-data-r78.js?v=20261124-' + context.window.ALBION_DATA_R66.version),'Result data cache not updated');
-assert(html.includes('professional-' + context.window.ALBION_DATA_R66.version + '-20261121'),'Release metadata not updated');
+assert(html.includes('professional-r111-20261230'),'Release metadata not updated');
 assert(app.includes('Number.isFinite(fixture.albionGoals) && Number.isFinite(fixture.opponentGoals)'),'Canonical scores must drive fixture cards');
 assert(fixtures.length >= 20, 'Fixture list too short');
 for (const f of fixtures) {
@@ -130,17 +130,18 @@ function checkKeeperLine({ stageHeight, stageWidth, keeperWidth, mobile, cssWidt
     style: { setProperty(key, value) { stageStyle[key] = value; } },
   };
   const helpers = new Function('keeper','stage','window','syncGoalBox',
-    'PITCH_GOAL_LINE_RATIO','keeperBootRatio','mobilePenaltyLayout',
+    'PITCH_GOAL_LINE_RATIO','keeperBootRatio','mobilePenaltyLayout','goalBox','clamp',
     geometrySource + '\nreturn {keeperDimensions,positionKeeperOnLine};')(
       keeperNode,stageNode,{getComputedStyle:()=>({width:cssWidth || keeperWidth + 'px'})},
-      ()=>{},315/650,229/250,()=>mobile);
+      ()=>{},315/650,229/250,()=>mobile,{height:.365,width:.48},(v,a,b)=>Math.max(a,Math.min(b,v)));
   const dimensions = helpers.keeperDimensions();
   assert(Math.abs(dimensions.width - keeperWidth) < 0.01, 'SVG keeper width was underestimated');
   helpers.positionKeeperOnLine();
   const paintedLine = stageHeight * 315 / 650;
   const bootY = parseFloat(style.top) + dimensions.height * 229 / 250;
   const inset = paintedLine - bootY;
-  assert(mobile ? inset >= 4.9 && inset <= 9.1 : Math.abs(inset) < 0.01,
+  const expectedInset=mobile?Math.min(2,Math.max(1,stageHeight*.0035)):.7;
+  assert(Math.abs(inset-expectedInset)<.01,
     'Keeper boots are not on/behind painted goal line');
   assert.equal(style.left, '50%');
   assert.equal(style.transform, 'translateX(-50%)');

@@ -31,7 +31,7 @@ for(const host of ['https://api.open-meteo.com','https://site.api.espn.com']){
   assert(csp.includes(host),'Active weather/score provider should not be blocked: '+host);
 }
 for(const host of ['https://commons.wikimedia.org','https://upload.wikimedia.org']){
-  assert(csp.includes(host),'Historical photo provider should not be blocked: '+host);
+  assert(!csp.includes(host),'Removed historical photo provider must not be allowed: '+host);
 }
 const workflow=read('.github/workflows/albion-smoke.yml');
 const uses=[...workflow.matchAll(/\buses:\s+([^\s#]+)/g)].map(m=>m[1]);
@@ -39,4 +39,4 @@ assert(uses.length>=4,'CI actions unexpectedly absent');
 assert(uses.every(action=>/^[^@]+@[a-f0-9]{40}$/.test(action)),'All CI actions must be pinned to a full commit SHA');
 assert.equal((workflow.match(/persist-credentials: false/g)||[]).length,4,'All checkouts must discard credentials');
 assert(/permissions:\s*\n\s*contents: read/.test(workflow),'Workflow should be read-only');
-console.log('PASS: CSP, public access, external feed/image allowances, local scripts and pinned read-only CI actions');
+console.log('PASS: CSP, public access, external feed allowances, local scripts and pinned read-only CI actions');

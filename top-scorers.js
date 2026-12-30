@@ -255,7 +255,7 @@
    const [year,title,era,tag,description,url]=moments[i];
    const wrap=document.createDocumentFragment();
    wrap.append(mk('span',year+' · '+tag,'archive-detail-kicker'),mk('h3',title),mk('p',description));
-   const link=mk('a','View source and historic photographs ↗','archive-source-link');
+   const link=mk('a','View historical source ↗','archive-source-link');
    link.href=url;link.target='_blank';link.rel='noopener noreferrer';
    wrap.append(link);
    feature.replaceChildren(wrap);

@@ -82,7 +82,7 @@
 .stats-competition-table thead{background:#e9f3ff;color:#164d7e}
 .stats-competition-table tbody tr:last-child>*{border-bottom:0}
 .stats-table-scroll{overflow-x:auto;border:1px solid #d9e5ed;border-radius:10px}
-.stats-source-note,.archive-source-note{margin:12px 0 0;color:#415a74;font-size:.81rem;line-height:1.6}
+.stats-source-note{margin:12px 0 0;color:#415a74;font-size:.81rem;line-height:1.6}
 .stats-warning{color:#a54a00}
 .archive-search-row{display:grid;grid-template-columns:minmax(200px,1fr) minmax(190px,.6fr);gap:12px}
 .archive-results-count{font-weight:750;color:#185484;font-size:.86rem;margin:13px 0}
@@ -101,13 +101,6 @@
 .archive-feature h3{margin:12px 0;font-size:clamp(1.35rem,2.6vw,1.85rem);line-height:1.25;color:#fff}
 .archive-feature p{line-height:1.65;max-width:55ch}
 .archive-source-link{display:inline-block;margin-top:14px;font-weight:800;color:#fff;text-decoration:underline;text-underline-offset:3px}
-.archive-photographs-heading{margin:26px 0 12px;font-size:1.15rem}
-.archive-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.archive-photos figure{margin:0;border:1px solid #dbe5ef;border-radius:14px;overflow:hidden;background:#f4f8ff}
-.archive-photos img{display:block;width:100%;height:clamp(125px,15vw,200px);object-fit:cover;background:#dae5ef}
-.archive-photos figcaption{display:grid;gap:3px;padding:12px}
-.archive-photos figcaption strong{font-size:.91rem;color:#143b61}
-.archive-photos figcaption small{font-size:.73rem;color:#48617a;line-height:1.5}
 #xiUpgrade{margin:18px 0;padding:17px;border-radius:15px;background:#f0f7ff;border:1px solid #cadeed}
 .xi-upgrade-heading h3{font-size:1.1rem;margin:0 0 5px;color:#154776}
 .xi-upgrade-heading p{font-size:.84rem;color:#405c76;margin:0 0 12px}
@@ -154,9 +147,6 @@
  .archive-entry{gap:7px;padding:9px;flex-direction:column;align-items:flex-start}
  .archive-search-row,.xi-palette-controls{grid-template-columns:1fr}
  .archive-feature{min-height:230px}
- .archive-photos{grid-template-columns:1fr}
- .archive-photos figure{display:grid;grid-template-columns:120px 1fr;align-items:center}
- .archive-photos img{height:115px}
  .xi-confirmed-list{grid-template-columns:1fr}
  .xi-player-palette{max-height:230px}
 }

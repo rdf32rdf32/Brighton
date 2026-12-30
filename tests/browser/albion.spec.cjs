@@ -213,7 +213,8 @@ test('heritage archive searches and filters verified milestones',async({page})=>
   await expect(page.locator('#archiveEntryList .archive-entry')).toHaveCount(0);
   await page.locator('#archiveSearch').fill('');
   await expect(page.locator('#archiveEntryList .archive-entry')).toHaveCount(4);
-  await expect(page.locator('.archive-photos img')).toHaveCount(3);
+  await expect(page.locator('#history-archive img, .archive-photos, .archive-photographs-heading')).toHaveCount(0);
+  await expect(page.locator('#archiveFeature .archive-source-link')).toHaveText('View historical source ↗');
   expect(errors).toEqual([]);
 });
 test('mobile XI palette, locked prediction and manual accuracy check',async({page})=>{
