@@ -76,6 +76,32 @@
     "scorers": []
   },
   {
+    "date": "2 Jan 2027",
+    "opponent": "Manchester United",
+    "venue": "H",
+    "time": "12:30",
+    "competition": "Premier League",
+    "venueName": "Amex Stadium",
+    "eventId": "401878728",
+    "albionGoals": 4,
+    "opponentGoals": 2,
+    "checkedISO": "2027-01-02",
+    "scorers": [
+      {
+        "name": "Maxim De Cuyper"
+      },
+      {
+        "name": "Jack Hinshelwood"
+      },
+      {
+        "name": "Diego Gómez"
+      },
+      {
+        "name": "Pascal Gross"
+      }
+    ]
+  },
+  {
     "date": "20 Dec 2026",
     "opponent": "Ipswich Town",
     "venue": "H",
